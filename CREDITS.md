@@ -56,7 +56,7 @@ Everyone listed as a commit author in the git history up to commit `677cd6c`, by
 
 ## If you share a built ISO
 
-This is a practical checklist, not legal advice.
+This is a practical checklist, not legal advice. Release `v0.1.0` has the two GRUB source packages named below attached beside its ISO. If you build or publish a different ISO, attach the source matching your own build.
 
 1. **GRUB (GPLv3, section 6):** if you offer the ISO for download, also offer the matching GRUB source from the same place, or give clear directions next to the ISO to where it is available at no charge. You remain responsible for it staying available. Use the exact source versions of the GRUB packages on your build machine. The tested build used Ubuntu source packages `grub2 2.14-2ubuntu2.1` and `grub2-unsigned 2.14-2ubuntu1`. Check yours with:
    ```bash
