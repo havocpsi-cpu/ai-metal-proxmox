@@ -1,0 +1,5 @@
+*.iso
+*.asmbin
+*.safetensors
+models/
+SHA256SUMS
