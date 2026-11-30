@@ -71,7 +71,7 @@ It picks the next free VM ID. Run `bash create-vm.sh --help` for options such as
 | Setting | Value | Notes |
 |---|---|---|
 | Machine | `pc` (i440fx) | |
-| BIOS | SeaBIOS | UEFI on Proxmox is untested |
+| BIOS | SeaBIOS | With UEFI (OVMF), the screen was unusable in our tests; see [Boot tests](#boot-tests) |
 | CPU type | `host` | Required to pass AVX2, FMA and F16C to the VM |
 | Cores | 4 | llm.asm reports tests with 1 to 32 |
 | Memory | 2048 MiB, ballooning off | |
@@ -116,6 +116,25 @@ One setup, one run, on an Intel Core i7-7700 host with 4 vCPUs and 2048 MiB:
 | `/bench` decode | 53 tokens, 46.89 tok/s |
 
 Your results will depend on your hardware and load.
+
+## Boot tests
+
+The release `v0.1.0` ISO was tested in five virtual setups on Proxmox VE (i7-7700 host, CPU type `host`, 4 vCPUs, 2048 MiB), one run each. In every setup the OS booted and ran `/bench` over serial, at about 47 to 48 tok/s decode.
+
+| Firmware, machine, boot media | Screen | Typing on the virtual keyboard |
+|---|---|---|
+| SeaBIOS, `pc`, CD | Works | Works |
+| SeaBIOS, `q35`, CD | Works | Works |
+| UEFI (OVMF), `q35`, CD | **Unusable:** stayed on boot messages, including `error: no suitable video mode found` | Could not be checked on screen |
+| SeaBIOS, `q35`, virtual USB drive and USB keyboard | Works | **Did not work** |
+| UEFI (OVMF), `q35`, virtual USB drive and USB keyboard | **Unusable**, same as above | Could not be checked on screen |
+
+The UEFI tests used Proxmox's temporary EFI variables disk (no `efidisk` configured). Secure Boot was not tested.
+
+**Physical PCs have not been tested.** If you try one:
+- Use Legacy BIOS or CSM mode if you want the chat on screen. In UEFI mode you may need a serial port.
+- USB keyboard support is unverified. llm.asm lists only PS/2 and serial input. A BIOS "USB Legacy Support" option might help, but our virtual test does not show whether it will.
+- The CPU still needs AVX2, FMA and F16C.
 
 ## Troubleshooting
 
