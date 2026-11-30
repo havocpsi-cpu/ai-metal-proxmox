@@ -50,6 +50,7 @@ Everyone listed as a commit author in the git history up to commit `677cd6c`, by
 ## Boot loader and build tools
 
 - [GNU GRUB](https://www.gnu.org/software/grub/), GPL version 3 or later. Its boot files are **included in the ISO**. License text: [licenses/GPL-3.txt](licenses/GPL-3.txt)
+- The ISO also includes GRUB's `unicode.pf2` font, which is generated from [GNU Unifont](https://unifoundry.com/unifont/) by its contributors. Unifont has its own license terms.
 - Also used to build: [NASM](https://www.nasm.us/), [GNU Binutils](https://www.gnu.org/software/binutils/), [GNU xorriso](https://www.gnu.org/software/xorriso/), [GNU mtools](https://www.gnu.org/software/mtools/), Python and [NumPy](https://numpy.org/).
 - [Proxmox VE](https://www.proxmox.com/) is the virtualization platform these instructions target.
 

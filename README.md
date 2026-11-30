@@ -127,4 +127,4 @@ The scripts and documentation written for this repository are under the [MIT Lic
 
 ## Sharing the ISO
 
-The ISO is not stored in this repository. It is larger than GitHub's 100 MiB limit for files in a repository, and it bundles other projects' software and model weights. Please read [CREDITS.md](CREDITS.md#if-you-share-a-built-iso) before sharing a built ISO.
+A prebuilt ISO is attached to this repository's **Releases** page; you can upload it to Proxmox instead of doing steps 1 and 2. It is not committed to the repository itself, because it is larger than GitHub's 100 MiB file limit. It bundles other projects' software and model weights, so read [CREDITS.md](CREDITS.md#if-you-share-a-built-iso) before sharing it or making a release public.
