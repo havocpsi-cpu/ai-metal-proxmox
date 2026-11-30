@@ -50,9 +50,22 @@ Everyone listed as a commit author in the git history up to commit `677cd6c`, by
 ## Boot loader and build tools
 
 - [GNU GRUB](https://www.gnu.org/software/grub/), GPL version 3 or later. Its boot files are **included in the ISO**. License text: [licenses/GPL-3.txt](licenses/GPL-3.txt)
-- The ISO also includes GRUB's `unicode.pf2` font, which is generated from [GNU Unifont](https://unifoundry.com/unifont/) by its contributors. Unifont has its own license terms.
+- The ISO also includes GRUB's `unicode.pf2` font, generated from GNU Unifont (see below).
 - Also used to build: [NASM](https://www.nasm.us/), [GNU Binutils](https://www.gnu.org/software/binutils/), [GNU xorriso](https://www.gnu.org/software/xorriso/), [GNU mtools](https://www.gnu.org/software/mtools/), Python and [NumPy](https://numpy.org/).
 - [Proxmox VE](https://www.proxmox.com/) is the virtualization platform these instructions target.
+
+## GNU Unifont
+
+- Project: https://unifoundry.com/unifont/
+- Used in the ISO as `boot/grub/fonts/unicode.pf2`, a copy of the file in Ubuntu's `grub2-common 2.14-2ubuntu2.1`, which stores it in GRUB's PF2 font format. Ubuntu's amd64 build record for GRUB lists `xfonts-unifont 1:16.0.04-1build1`.
+- Font license: dual-licensed under the **SIL Open Font License 1.1** and the **GNU GPL version 2 or later with the GNU font embedding exception**. See [licenses/Unifont-LICENSE.txt](licenses/Unifont-LICENSE.txt), the publisher's license text retrieved on 2026-11-30. The `COPYING` file in the 16.0.04 source states the same two options for the font files, except two `jiskan16` source files, which it lists as public domain.
+- Copyright holders, as listed in [Ubuntu's copyright record](licenses/Unifont-Ubuntu-copyright.txt): Jungshik Shin, Roman Czyborra, Qianqian Fang, Luis Alejandro Gonzalez Miranda, Paul Hardy, Andrew Miller, David Corbett and Johnnie Weaver. That record's dates end in 2019, so it may not name later contributors. Ubuntu's record lists GPL 2+ only and does not mention the Open Font License or the embedding exception.
+
+## Other files in the tested ISO
+
+- The GRUB module and support files are identical to files in Ubuntu's `grub-pc-bin` and `grub-efi-amd64-bin` packages. Most module license tags read GPLv3 or GPLv3+; some read GPLv2+, and one file has no tag.
+- `grub-mkrescue` adds Mac-style paths such as `System/Library/CoreServices/boot.efi` and `mach_kernel`. In the tested ISO, `boot.efi` is identical to the GRUB EFI program, `mach_kernel` is empty, and the version file names GRUB. No Apple software was identified.
+- Not reviewed: copyright notices in individual GRUB source files, and whether `mtools` places any of its own boot code in the EFI image.
 
 ## If you share a built ISO
 
@@ -62,7 +75,7 @@ This is a practical checklist, not legal advice. Release `v0.1.0` has the two GR
    ```bash
    dpkg-query -W -f='${Package} ${source:Package} ${source:Version}\n' grub-common grub-pc-bin grub-efi-amd64-bin
    ```
-   Also check whether any other packaged files that `grub-mkrescue` adds to your ISO have their own terms.
+   Also check the other files that `grub-mkrescue` adds to your ISO, including the font and the source matching your own build.
 2. **Qwen3-0.6B (Apache 2.0):** include the license, the copyright notice and the modification notice above. The model's file list showed no NOTICE file.
 3. **llm.asm (MIT):** include its copyright and license notice.
 4. The ISO itself does not contain these notices, so publish them alongside it.
