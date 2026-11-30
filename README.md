@@ -70,10 +70,10 @@ It picks the next free VM ID. Run `bash create-vm.sh --help` for options such as
 
 | Setting | Value | Notes |
 |---|---|---|
-| Machine | `pc` (i440fx) | |
+| Machine | `q35` | Started much faster than `pc` in our [performance tests](#performance-tests) |
 | BIOS | SeaBIOS | With UEFI (OVMF), the screen was unusable in our tests; see [Boot tests](#boot-tests) |
 | CPU type | `host` | Required to pass AVX2, FMA and F16C to the VM |
-| Cores | 4 | llm.asm reports tests with 1 to 32 |
+| Cores | 2 | Best balance on our test host; use `--cores` to change it. llm.asm reports tests with 1 to 32 |
 | Memory | 2048 MiB, ballooning off | |
 | Disk | none | The OS and model load from the ISO into memory |
 | Display | Standard VGA | 80x25 text |
@@ -84,7 +84,7 @@ It picks the next free VM ID. Run `bash create-vm.sh --help` for options such as
 To do it by hand, replace `250` with an unused VM ID:
 
 ```bash
-qm create 250 --name asm-llm-os --machine pc --bios seabios --cpu host --cores 4 --memory 2048 --balloon 0 --vga std --serial0 socket --ide2 local:iso/asm-llm-os.iso,media=cdrom --boot order=ide2
+qm create 250 --name asm-llm-os --machine q35 --bios seabios --cpu host --cores 2 --memory 2048 --balloon 0 --vga std --serial0 socket --ide2 local:iso/asm-llm-os.iso,media=cdrom --boot order=ide2
 qm start 250
 ```
 
@@ -103,31 +103,44 @@ Open the VM's **Console** (or run `qm terminal <vmid>`) and type at the `asm-llm
 
 Qwen3-0.6B is a very small model, so check its answers before relying on them.
 
-> **Stop the VM when you're not using it.** In our test it kept all four vCPUs fully busy while waiting at the prompt (399.5% of one host thread over 10 seconds). Use `/halt` or `qm stop <vmid>`.
+> **Stop the VM when you're not using it.** In our tests it kept all its vCPUs busy while waiting at the prompt: about 2 host threads with 2 cores, and about 4 with 4 cores. Use `/halt` or `qm stop <vmid>`.
 
-## Tested result
+## Performance tests
 
-One setup, one run, on an Intel Core i7-7700 host with 4 vCPUs and 2048 MiB:
+Release `v0.1.0` ISO on one Intel Core i7-7700 host (4 physical cores, 8 threads), SeaBIOS, CD boot, 2048 MiB. Other services were running on the host, so treat small differences with caution. Your results will depend on your hardware and load.
 
-| Measure | Result |
-|---|---|
-| Boot time reported by the OS (not total VM start time) | 73.97 ms |
-| `/bench` prompt processing | 25 tokens, 61.29 tok/s |
-| `/bench` decode | 53 tokens, 46.89 tok/s |
+**Time from starting the VM's CPU to the chat prompt** (4 cores, three fresh VMs per machine type, alternating). This includes firmware, boot loader and loading the model. The much shorter "Boot" time shown by the OS does not.
 
-Your results will depend on your hardware and load.
+| Machine | Runs | Median |
+|---|---|---|
+| `pc` | 50.0, 50.2, 50.6 s | 50.2 s |
+| `q35` | 7.4, 7.4, 7.6 s | 7.4 s |
+
+We have not confirmed why `pc` is slower.
+
+**Core count** (`q35`, median of three `/bench` runs on one VM per core count):
+
+| vCPUs | Decode tok/s | Prompt tok/s | Idle CPU, in host threads |
+|---|---|---|---|
+| 1 | 33.19 | 46.86 | about 1 |
+| **2** | **43.87** | **61.79** | **about 2** |
+| 4 | 46.20 | 66.73 | about 4 |
+| 6 | 45.18 | 64.15 | about 6 |
+| 8 | 39.16 | 62.57 | about 7.7 |
+
+On this host, 2 cores gave about 95% of the 4-core decode speed with half the idle CPU use. Choose `--cores 4` if you want the fastest result we measured. The best count may differ on other CPUs.
 
 ## Boot tests
 
-The release `v0.1.0` ISO was tested in five virtual setups on Proxmox VE (i7-7700 host, CPU type `host`, 4 vCPUs, 2048 MiB), one run each. In every setup the OS booted and ran `/bench` over serial, at about 47 to 48 tok/s decode.
+The release `v0.1.0` ISO was tested in five virtual setups on Proxmox VE (i7-7700 host, CPU type `host`, 4 vCPUs, 2048 MiB). In every setup the OS booted and ran `/bench` over serial, at about 45 to 47 tok/s decode (median of three runs). Keyboard results were judged from the serial output, so they could be checked even where the screen was unusable.
 
 | Firmware, machine, boot media | Screen | Typing on the virtual keyboard |
 |---|---|---|
 | SeaBIOS, `pc`, CD | Works | Works |
 | SeaBIOS, `q35`, CD | Works | Works |
-| UEFI (OVMF), `q35`, CD | **Unusable:** stayed on boot messages, including `error: no suitable video mode found` | Could not be checked on screen |
+| UEFI (OVMF), `q35`, CD | **Unusable:** stayed on boot messages, including `error: no suitable video mode found` | Works (non-USB virtual keyboard) |
 | SeaBIOS, `q35`, virtual USB drive and USB keyboard | Works | **Did not work** |
-| UEFI (OVMF), `q35`, virtual USB drive and USB keyboard | **Unusable**, same as above | Could not be checked on screen |
+| UEFI (OVMF), `q35`, virtual USB drive and USB keyboard | **Unusable**, same as above | **Did not work** |
 
 The UEFI tests used Proxmox's temporary EFI variables disk (no `efidisk` configured). Secure Boot was not tested.
 
@@ -141,6 +154,7 @@ The UEFI tests used Proxmox's temporary EFI variables disk (no `efidisk` configu
 | Problem | What to check |
 |---|---|
 | Script says the CPU lacks a feature | Use a node with a supported CPU |
+| VM takes about 50 seconds to reach the prompt | Check the machine type. With the VM stopped, `qm set <vmid> --machine q35` switches it |
 | VM doesn't boot under SeaBIOS | Rebuild with `build-iso.sh`. Without `grub-pc-bin`, llm.asm's ISO script can fall back to a UEFI-only image |
 | Keyboard doesn't respond | Use the Proxmox console or serial. llm.asm lists PS/2 and serial input only, not USB |
 | Quick local test with `make os-run` fails | That llm.asm target needs QEMU and KVM access |

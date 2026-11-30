@@ -5,14 +5,14 @@
 # Usage: bash create-vm.sh [options]
 #   --vmid N        VM ID (default: next free ID in the cluster)
 #   --name NAME     VM name (default: asm-llm-os)
-#   --cores N       vCPUs, 1-32 (default: 4)
+#   --cores N       vCPUs, 1-32 (default: 2)
 #   --memory MiB    RAM, 2048-4096 (default: 2048)
 #   --iso VOLUME    ISO volume (default: local:iso/asm-llm-os.iso)
 #   --start         start the VM after creating it
 #   --dry-run       run the checks and print the command, changing nothing
 set -euo pipefail
 
-vmid="" name=asm-llm-os cores=4 memory=2048 iso=local:iso/asm-llm-os.iso start=0 dry=0
+vmid="" name=asm-llm-os cores=2 memory=2048 iso=local:iso/asm-llm-os.iso start=0 dry=0
 
 die() { echo "error: $*" >&2; exit 1; }
 usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
@@ -57,7 +57,7 @@ else
     pvesh get /cluster/nextid --vmid "$vmid" >/dev/null 2>&1 || die "VM ID $vmid is already in use"
 fi
 
-cmd=(qm create "$vmid" --name "$name" --machine pc --bios seabios --cpu host
+cmd=(qm create "$vmid" --name "$name" --machine q35 --bios seabios --cpu host
      --cores "$cores" --memory "$memory" --balloon 0 --vga std --serial0 socket
      --ide2 "$iso,media=cdrom" --boot order=ide2)
 
