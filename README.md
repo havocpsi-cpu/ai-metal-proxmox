@@ -4,6 +4,11 @@ Boot a small AI model straight from an ISO in a Proxmox VM, with no guest operat
 
 This repository holds **install instructions and helper scripts only**. The OS itself is [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev and contributors, and the model is [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) by the Qwen Team. See [CREDITS.md](CREDITS.md).
 
+> **Notice**
+> - **I did not create this at all.** The OS, the model and the other software are the work of their authors.
+> - **Missed a credit?** If we have missed any credits, please let us know by [opening an issue](https://github.com/havocpsi-cpu/ai-metal-proxmox/issues).
+> - **No responsibility:** I take no responsibility for any issues or problems. Use anything here, including the ISO, at your own risk.
+
 ## Requirements
 
 **Proxmox node**
