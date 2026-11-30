@@ -1,0 +1,38 @@
+🤖 An AI chatbot that boots without Linux or Windows
+
+As posted earlier: AI model running in a Proxmox VM that boots straight from an ISO. No guest operating system like Linux or Windows, and no virtual disk.
+
+🧠 The LLM: Qwen3-0.6B (by the Qwen Team), a very small language model, running on the CPU only.
+⚙️ The "OS": llm.asm by Alexey Fateev and contributors, written in x86-64 assembly. The kernel is about 25 KB. With the model included, the ISO is about 626 MiB.
+
+🖥️ My Proxmox VM specs
+• CPU: 2 vCPUs, type "host" (host CPU: Intel i7-7700)
+• Required CPU features: AVX2, FMA and F16C
+• RAM: 2048 MB, ballooning off
+• Disk: none
+• BIOS: SeaBIOS
+• Machine: q35
+• Display: Standard VGA, plus serial port (socket)
+• Boot: ISO in the CD drive (ide2)
+• Network: none
+
+⚡ Speed with the 2 vCPUs above (built-in benchmark, middle of 3 runs)
+• Reply generation: about 44 tokens/sec
+• Prompt processing: about 62 tokens/sec
+On my host, that was about 95% of the 4-vCPU reply speed, with half the idle CPU use.
+
+📸 The screenshots are from my earlier 4-vCPU tests (3 different prompts)
+• Reply generation: about 46–48 tokens/sec
+• Prompt processing: about 64–67 tokens/sec
+
+⚠️ Good to know: it's a tiny model, so don't trust every answer. In my tests, the VM kept its cores busy even while idle, so shut it down when you're done.
+
+📥 Install guide, scripts and download:
+https://github.com/havocpsi-cpu/ai-metal-proxmox
+ISO download: https://github.com/havocpsi-cpu/ai-metal-proxmox/releases/tag/v0.1.0
+
+🙏 Credit goes to Alexey Fateev and the llm.asm contributors, the Qwen Team, and the GNU GRUB and GNU Unifont authors. Full credits and licenses are in the repo.
+
+📢 I did not create this at all. If we've missed any credits, please let us know. I take no responsibility for any issues or problems.
+
+#Proxmox #HomeLab #AI #LLM #SelfHosted #OpenSource #Assembly
