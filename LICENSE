@@ -1,7 +1,5 @@
 MIT License
 
-Copyright (c) 2026 havocpsi-cpu
-
 This license covers the scripts and documentation written for this repository.
 It does not cover llm.asm, Qwen3-0.6B, GRUB or other third-party work, which
 keep their own licenses. See CREDITS.md and the licenses/ folder.
